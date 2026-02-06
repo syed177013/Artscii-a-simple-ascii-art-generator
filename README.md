@@ -1,2 +1,40 @@
-# Artscii---A-Simple-Ascii-Art-Generator-
-This is an implementation of image pixel manipulation to produce ASCII arts of images that you upload, with added benefit of choosing the output resolution (Detail) and actually WHAT characters make up your Ascii art. The options to change the Contrast and copy to clipboard or save as image being Cherry on top hehe. Why you ask? Cuz its Fun lol
+# Artscii-a-simple-ascii-art-generator
+This is a Web Implementation of Image Pixel Manipulation to generate ASCII arts of images you upload and also decide what those characters that make up your image should be, with added benefit of Controlling the Resolution and also Saving as image or copy to clipboard as text. Why? Cuz its fun lol
+
+Try it on : 
+
+---
+
+##  Features
+
+-  Upload any image
+-  Control detail using a slider
+-  Invert brightness option
+-  Custom ASCII character sets
+-  Copy ASCII to clipboard
+-  Copy ASCII as an image
+-  Works fully in the browser but if you prefer, python flask py file comes with it 
+
+---
+
+##  Tech Stack
+
+- HTML
+- CSS
+- JavaScript
+- Python Flask
+
+---
+
+##  Preview
+
+<img width="1098" height="879" alt="4OwdrYJhT3" src="https://github.com/user-attachments/assets/61d1d8ed-5bfc-4766-a665-5653e24e6851" />
+
+
+Yes, AMOGUS in 2026
+
+---
+
+## How to use?
+
+- Clone the repo, Open the /templates/ArtScii.html in browser of your choice, Enjoy!
