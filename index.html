@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII Art Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 20px auto;
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="file"],
+        input[type="text"],
+        input[type="submit"] {
+            padding: 10px;
+            font-size: 16px;
+        }
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        .ascii-container {
+            margin-top: 20px;
+            background-color: white;
+            padding: 5px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 10px;
+            text-align: left;
+            box-sizing: content-box;
+            display: inline-block;
+            max-width: 100%;
+            word-wrap: break-word;
+        }
+        .button-group {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .button-group button {
+            padding: 10px;
+            font-size: 14px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .button-group button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload an Image to Generate ASCII Art hehe</h1>
+    <div class="container">
+        <form id="asciiForm">
+            <input type="file" id="imageInput" required>
+            
+            <input type="text" id="asciiChars" value="@%#*+=-:. " required>
+            <small style="color: #555;">
+            Tip: The characters you type here will be used to draw the ASCII art.  
+            Try: <code>@#S%?*+;:,. </code> or <code> .:-=+*#%@</code> or some other shi
+            </small>
+            <label>
+            <input type="checkbox" id="invertCheckbox"> Invert brightness
+            </label>
+
+            <label>
+            Detail: <span id="widthValue">100</span>
+            </label>
+            <input type="range" id="widthRange" min="40" max="200" value="100">
+
+
+            <input type="submit" value="Generate">
+        </form>
+
+        <pre id="asciiArtContainer" class="ascii-container"></pre>
+
+        <div class="button-group" style="display: none;">
+            <button id="copyTextButton" onclick="copyToClipboard()">Copy to Clipboard</button>
+            <button id="copyImageButton" onclick="copyAsImage()">Copy as Image</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.3.3/html2canvas.min.js"></script>
+    <script>
+    const widthRange = document.getElementById("widthRange");
+    const widthValue = document.getElementById("widthValue");
+
+    
+    widthValue.textContent = widthRange.value;
+    widthRange.addEventListener("input", () => {
+        widthValue.textContent = widthRange.value;
+    });
+
+    document.getElementById("asciiForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        // Get file and ASCII character input
+        const imageInput = document.getElementById("imageInput").files[0];
+        const asciiChars = document.getElementById("asciiChars").value;
+
+        // Create an image element
+        const img = new Image();
+        const reader = new FileReader();
+        reader.onload = function() {
+            img.src = reader.result;
+            img.onload = async function() {
+                const asciiArt = await convertToAsciiWithEnhancements(img, asciiChars);
+                displayAsciiArt(asciiArt);
+            };
+        };
+        reader.readAsDataURL(imageInput);
+    });
+
+    // Display the ASCII art in the container
+    function displayAsciiArt(asciiArt) {
+        const container = document.getElementById("asciiArtContainer");
+        container.textContent = asciiArt;
+        document.querySelector('.button-group').style.display = 'block';
+    }
+
+    // Copy to Clipboard
+    function copyToClipboard() {
+        const asciiArtElement = document.getElementById("asciiArtContainer");
+        const range = document.createRange();
+        range.selectNode(asciiArtElement);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        window.getSelection().removeAllRanges();
+        alert('ASCII art copied to clipboard!');
+    }
+
+    // Copy as Image
+    async function copyAsImage() {
+        const asciiArtElement = document.getElementById("asciiArtContainer");
+        const canvas = await html2canvas(asciiArtElement, {
+            backgroundColor: null,
+            scale: 2,
+        });
+        canvas.toBlob(blob => {
+            const item = new ClipboardItem({ 'image/png': blob });
+            navigator.clipboard.write([item]).then(() => {
+                alert('ASCII art copied as image!');
+            }).catch(err => {
+                console.error("Failed to copy image:", err);
+                alert('Error copying image. Try again.');
+            });
+        });
+    }
+
+    // Image processing function
+    async function convertToAsciiWithEnhancements(img, asciiChars) {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        
+        const maxWidth = parseInt(document.getElementById("widthRange").value);
+
+        const aspectRatio = img.height / img.width;
+        const newWidth = maxWidth;
+
+        
+        const newHeight = Math.floor(maxWidth * aspectRatio * 0.5);
+
+        canvas.width = newWidth;
+        canvas.height = newHeight;
+
+        context.drawImage(img, 0, 0, newWidth, newHeight);
+
+        // Convert image to grayscale
+        const imageData = context.getImageData(0, 0, newWidth, newHeight);
+        const pixels = imageData.data;
+        for (let i = 0; i < pixels.length; i += 4) {
+            const avg = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+            pixels[i] = pixels[i + 1] = pixels[i + 2] = avg;
+        }
+        context.putImageData(imageData, 0, 0);
+
+        // Create ASCII Art
+        let asciiArt = '';
+        const levels = Math.max(asciiChars.length - 1, 1); 
+
+        for (let row = 0; row < newHeight; row++) {
+            for (let col = 0; col < newWidth; col++) {
+                const pixelIndex = (row * newWidth + col) * 4;
+                let grayValue = pixels[pixelIndex];
+
+                // Invert if checked
+                if (document.getElementById("invertCheckbox").checked) {
+                    grayValue = 255 - grayValue;
+                }
+
+                const charIndex = Math.floor((grayValue / 255) * levels);
+                asciiArt += asciiChars[charIndex];
+            }
+            asciiArt += '\n';
+        }
+
+        return asciiArt;
+    }
+</script>
+
+</body>
+</html>
