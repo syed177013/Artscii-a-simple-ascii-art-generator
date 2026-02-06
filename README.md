@@ -1,7 +1,7 @@
 # Artscii-a-simple-ascii-art-generator
 This is a Web Implementation of Image Pixel Manipulation to generate ASCII arts of images you upload and also decide what those characters that make up your image should be, with added benefit of Controlling the Resolution and also Saving as image or copy to clipboard as text. Why? Cuz its fun lol
 
-Try it on : 
+Try it on : https://syed177013.github.io/Artscii-a-simple-ascii-art-generator/
 
 ---
 
